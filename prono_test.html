@@ -5,9 +5,9 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="robots" content="noindex, nofollow">
   <title>Pronostics Bébé</title>
-  <!--script src="https://cdn.jsdelivr.net/npm/chart.js@4.6.2/dist/chart.umd.min.js"></script-->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.6.2/dist/chart.umd.min.js"></script>
   <!--script src="https://cdn.jsdelivr.net/npm/chart.js@4.5.1"></script-->
-  <script src="chart.js"></script>
+  <!--script src="chart.js"></script-->
   <style>
     :root {
       --primary: #4f46e5;
@@ -229,13 +229,12 @@
   </form>
 </div>
 
-<script>
-  // ⚠️ REMPLACEZ CETTE URL PAR CELLE DE VOTRE GOOGLE APPS SCRIPT ⚠️
+<script>  // ⚠️ REMPLACEZ CETTE URL PAR CELLE DE VOTRE GOOGLE APPS SCRIPT ⚠️
   const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbyJuPv2FyVkNTdRo4o_n5hRfQ_xqbl7a5HCBCueDHv8OFreOvR8tOxp7V_cpANgaMn9zw/exec";
 
-  let charts = { };
+  let charts = {};
 
-function ajusterSlider(id, delta) {
+  function ajusterSlider(id, delta) {
     const input = document.getElementById(id);
     const min = parseFloat(input.min);
     const max = parseFloat(input.max);
@@ -252,119 +251,133 @@ function ajusterSlider(id, delta) {
     }
   }
 
-async function chargerResultats() {
-    console.log("1. Appel de chargerResultats avec URL :", SCRIPT_URL);
-    if (!SCRIPT_URL.startsWith("https://")) return;
+  async function chargerResultats() {
+    console.log("Chargement des résultats...");
     try {
       const res = await fetch(SCRIPT_URL);
-      console.log("2. Réponse brute reçue :", res.status);
       const data = await res.json();
-      console.log("3. Données JSON parsées :", data);
+      console.log("Données reçues :", data);
       mettreAJourAffichage(data);
     } catch (err) {
-      console.error("ERREUR dans chargerResultats :", err);
+      console.error("Erreur de chargement :", err);
     }
   }
 
   function mettreAJourAffichage(data) {
-    document.getElementById("totalVotes").innerText = data.length;
-  if (data.length === 0) return;
+    document.getElementById("totalVotes").textContent = data.length;
+    if (!Array.isArray(data) || data.length === 0) return;
 
     // 1. Genre
     const filles = data.filter(d => d.genre === "Fille").length;
-const garcons = data.filter(d => d.genre === "Garçon").length;
-  dessinerGraphique("chartGenre", "doughnut", ["Fille", "Garçon"], [filles, garcons], ["#ec4899", "#3b82f6"]);
-  // 2. Dates
-  const datesCount = { };
-data.forEach(d => {
-const dateStr = new Date(d.dateNaissance).toLocaleDateString("fr-FR", {day: "2-digit", month: "2-digit" });
-  datesCount[dateStr] = (datesCount[dateStr] || 0) + 1;
-});
-  dessinerGraphique("chartDate", "bar", Object.keys(datesCount), Object.values(datesCount), "#4f46e5");
-  // 3. Heures
- const tranches = ["00h-04h", "04h-08h", "08h-12h", "12h-16h", "16h-20h", "20h-00h"];
- const heuresCount = new Array(6).fill(0);
- data.forEach(d => {
-   let h = 12;
-   if (typeof d.heureNaissance === "string" && d.heureNaissance.includes(":")) {
-     h = parseInt(d.heureNaissance.split(":").at(0), 10);
-   } else {
-     h = new Date(d.heureNaissance).getHours();
-   }
-   if (!isNaN(h)) {
-     const idx = Math.floor(h / 4);
-     heuresCount.splice(idx, 1, heuresCount.at(idx) + 1);
-   }
- });
-  dessinerGraphique("chartHeure", "bar", tranches, heuresCount, "#8b5cf6");
-// 4. Poids
-const poids = data.map(d => Number(d.poids));
-const moyPoids = Math.round(poids.reduce((a, b) => a + b, 0) / poids.length);
-  document.getElementById("statsPoids").innerHTML = Moyenne : <strong>${moyPoids} g</strong> (Min: ${Math.min(...poids)}g / Max: ${Math.max(...poids)}g);
-dessinerGraphique("chartPoids", "bar", data.map(d => d.auteur), poids, "#10b981");
-// 5. Taille
-const tailles = data.map(d => Number(d.taille));
-const moyTaille = (tailles.reduce((a, b) => a + b, 0) / tailles.length).toFixed(1);
-  document.getElementById("statsTaille").innerHTML = Moyenne : <strong>${moyTaille} cm</strong> (Min: ${Math.min(...tailles).toFixed(1)}cm / Max: ${Math.max(...tailles).toFixed(1)}cm);
-dessinerGraphique("chartTaille", "bar", data.map(d => d.auteur), tailles, "#f59e0b");
-// 6. Prénoms
-const prenoms = [...new Set(data.map(d => d.prenomBebe).filter(Boolean))];
-document.getElementById("listePrenoms").innerHTML = prenoms.map(p => <span class="tag">${p}</span>).join("");
-// 7. Messages
-const msgs = data.filter(d => d.reponseD).reverse();
-  document.getElementById("listeMessages").innerHTML = msgs.length
-? msgs.map(m => <div class="msg-item"><strong>${m.auteur} :</strong> ${m.reponseD}</div>).join("")
-  : "Aucun message.";
-}
-  function dessinerGraphique(id, type, labels, values, colors) {
-if (charts[id]) charts[id].destroy();
-  const ctx = document.getElementById(id).getContext("2d");
-  charts[id] = new Chart(ctx, {
-    type: type,
-  data: {
-    labels: labels,
-  datasets: [{data: values, backgroundColor: colors }]
-},
-  options: {
-    responsive: true,
-  maintainAspectRatio: false,
-  plugins: {legend: {display: type === "doughnut", position: "right" } },
-  scales: type === "bar" ? {y: {beginAtZero: true, ticks: {precision: 0 } } } : { }
-}
-});
-}
-document.getElementById("pronoForm").addEventListener("submit", async (e) => {
-    e.preventDefault();
-  const btn = document.getElementById("submitBtn");
-  const feedback = document.getElementById("feedback");
-  btn.disabled = true;
-  feedback.innerText = "Envoi en cours...";
-  const payload = {
-    nom: document.getElementById("nom").value,
-  prenom: document.getElementById("prenom").value,
-  mail: document.getElementById("mail").value,
-  dateNaissance: document.getElementById("dateNaissance").value,
-  heureNaissance: document.getElementById("heureNaissance").value,
-  poids: document.getElementById("poids").value,
-  taille: document.getElementById("taille").value,
-  genre: document.querySelector('input[name="genre"]:checked').value,
-  prenomBebe: document.getElementById("prenomBebe").value,
-  reponseD: document.getElementById("reponseD").value
-};
-  try {
-    await fetch(SCRIPT_URL, {
-      method: "POST",
-      mode: "no-cors",
-      body: JSON.stringify(payload)
+    const garcons = data.filter(d => d.genre === "Garçon").length;
+    dessinerGraphique("chartGenre", "doughnut", ["Fille", "Garçon"], [filles, garcons], ["#ec4899", "#3b82f6"]);
+
+    // 2. Dates
+    const datesCount = {};
+    data.forEach(d => {
+      const dateStr = new Date(d.dateNaissance).toLocaleDateString("fr-FR", { day: "2-digit", month: "2-digit" });
+      datesCount[dateStr] = (datesCount[dateStr] || 0) + 1;
     });
-  feedback.style.color = "green";
-  feedback.innerText = "✅ Pronostic enregistré ! Les graphiques se mettent à jour...";
-  setTimeout(chargerResultats, 1500);
-} catch (err) {
-    feedback.style.color = "red";
-  feedback.innerText = "❌ Une erreur est survenue.";
-} finally {
-    btn.disabled = false;
-}
-});
+    dessinerGraphique("chartDate", "bar", Object.keys(datesCount), Object.values(datesCount), "#4f46e5");
+
+    // 3. Heures
+    const tranches = ["00h-04h", "04h-08h", "08h-12h", "12h-16h", "16h-20h", "20h-00h"];
+    const heuresCount = new Array(6).fill(0);
+    data.forEach(d => {
+      let h = 12;
+      if (typeof d.heureNaissance === "string" && d.heureNaissance.includes(":")) {
+        h = parseInt(d.heureNaissance.split(":").at(0), 10);
+      } else {
+        h = new Date(d.heureNaissance).getHours();
+      }
+      if (!isNaN(h)) {
+        const idx = Math.floor(h / 4);
+        heuresCount.splice(idx, 1, heuresCount.at(idx) + 1);
+      }
+    });
+    dessinerGraphique("chartHeure", "bar", tranches, heuresCount, "#8b5cf6");
+
+    // 4. Poids
+    const poids = data.map(d => Number(d.poids));
+    const moyPoids = Math.round(poids.reduce((a, b) => a + b, 0) / poids.length);
+    document.getElementById("statsPoids").innerHTML = `Moyenne : <strong>${moyPoids} g</strong> (Min: ${Math.min(...poids)}g / Max: ${Math.max(...poids)}g)`;
+    dessinerGraphique("chartPoids", "bar", data.map(d => d.auteur), poids, "#10b981");
+
+    // 5. Taille
+    const tailles = data.map(d => Number(d.taille));
+    const moyTaille = (tailles.reduce((a, b) => a + b, 0) / tailles.length).toFixed(1);
+    document.getElementById("statsTaille").innerHTML = `Moyenne : <strong>${moyTaille} cm</strong> (Min: ${Math.min(...tailles).toFixed(1)}cm / Max: ${Math.max(...tailles).toFixed(1)}cm)`;
+    dessinerGraphique("chartTaille", "bar", data.map(d => d.auteur), tailles, "#f59e0b");
+
+    // 6. Prénoms
+    const prenoms = [...new Set(data.map(d => d.prenomBebe).filter(Boolean))];
+    document.getElementById("listePrenoms").innerHTML = prenoms.map(p => `<span class="tag">${p}</span>`).join("");
+
+    // 7. Messages
+    const msgs = data.filter(d => d.reponseD).reverse();
+    document.getElementById("listeMessages").innerHTML = msgs.length
+      ? msgs.map(m => `<div class="msg-item"><strong>${m.auteur} :</strong> ${m.reponseD}</div>`).join("")
+      : "Aucun message.";
+  }
+
+  function dessinerGraphique(id, type, labels, values, colors) {
+    if (charts[id]) charts[id].destroy();
+    const ctx = document.getElementById(id).getContext("2d");
+    charts[id] = new Chart(ctx, {
+      type: type,
+      data: {
+        labels: labels,
+        datasets: Array.of({ data: values, backgroundColor: colors })
+      },
+      options: {
+        responsive: true,
+        maintainAspectRatio: false,
+        plugins: { legend: { display: type === "doughnut", position: "right" } },
+        scales: type === "bar" ? { y: { beginAtZero: true, ticks: { precision: 0 } } } : {}
+      }
+    });
+  }
+
+  document.getElementById("pronoForm").addEventListener("submit", async (e) => {
+    e.preventDefault();
+    const btn = document.getElementById("submitBtn");
+    const feedback = document.getElementById("feedback");
+    btn.disabled = true;
+    feedback.style.color = "#4f46e5";
+    feedback.textContent = "⏳ Envoi en cours...";
+
+    const payload = {
+      nom: document.getElementById("nom").value,
+      prenom: document.getElementById("prenom").value,
+      mail: document.getElementById("mail").value,
+      dateNaissance: document.getElementById("dateNaissance").value,
+      heureNaissance: document.getElementById("heureNaissance").value,
+      poids: document.getElementById("poids").value,
+      taille: document.getElementById("taille").value,
+      genre: document.querySelector('input[name="genre"]:checked').value,
+      prenomBebe: document.getElementById("prenomBebe").value,
+      reponseD: document.getElementById("reponseD").value
+    };
+
+    try {
+      await fetch(SCRIPT_URL, {
+        method: "POST",
+        mode: "no-cors",
+        body: JSON.stringify(payload)
+      });
+      feedback.style.color = "green";
+      feedback.textContent = "✅ Pronostic enregistré ! Les graphiques se mettent à jour...";
+      setTimeout(chargerResultats, 3000);
+    } catch (err) {
+      console.error("Erreur d'envoi :", err);
+      feedback.style.color = "red";
+      feedback.textContent = "❌ Une erreur est survenue.";
+    } finally {
+      btn.disabled = false;
+    }
+  });
+
   chargerResultats();
+</script>
+</body>
+</html>
