@@ -5,7 +5,9 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="robots" content="noindex, nofollow">
   <title>Pronostics Bébé</title>
-  <script src="https://jsdelivr.net"></script>
+  <!--script src="https://cdn.jsdelivr.net/npm/chart.js@4.6.2/dist/chart.umd.min.js"></script-->
+  <!--script src="https://cdn.jsdelivr.net/npm/chart.js@4.5.1"></script-->
+  <script src="chart.js"></script>
   <style>
     :root {
       --primary: #4f46e5;
@@ -250,14 +252,17 @@ function ajusterSlider(id, delta) {
     }
   }
 
-  async function chargerResultats() {
-    if (SCRIPT_URL === "https://script.google.com/macros/s/AKfycbyJuPv2FyVkNTdRo4o_n5hRfQ_xqbl7a5HCBCueDHv8OFreOvR8tOxp7V_cpANgaMn9zw/exec") return;
-  try {
+async function chargerResultats() {
+    console.log("1. Appel de chargerResultats avec URL :", SCRIPT_URL);
+    if (!SCRIPT_URL.startsWith("https://")) return;
+    try {
       const res = await fetch(SCRIPT_URL);
-  const data = await res.json();
-  mettreAJourAffichage(data);
+      console.log("2. Réponse brute reçue :", res.status);
+      const data = await res.json();
+      console.log("3. Données JSON parsées :", data);
+      mettreAJourAffichage(data);
     } catch (err) {
-    console.error("Erreur de chargement :", err);
+      console.error("ERREUR dans chargerResultats :", err);
     }
   }
 
