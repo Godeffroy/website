@@ -21,10 +21,7 @@
       margin: 0;
       padding: 20px;
     }
-    .container {
-      max-width: 1200px;
-      margin: 0 auto;
-    }
+    .container { max-width: 1200px; margin: 0 auto; }
     h1 { text-align: center; margin-bottom: 30px; }
     .row {
       display: grid;
@@ -55,8 +52,25 @@
       font-size: 1rem;
       box-sizing: border-box;
     }
-    .slider-val { font-weight: bold; color: var(--primary); float: right; }
-    input[type="range"] { width: 100%; margin-top: 8px; }
+    .slider-val { font-weight: bold; color: var(--primary); float: right; font-size: 1.1rem; }
+    input[type="range"] { width: 100%; margin: 10px 0; cursor: pointer; }
+    .step-buttons {
+      display: flex;
+      gap: 6px;
+      justify-content: space-between;
+    }
+    .step-buttons button {
+      flex: 1;
+      padding: 6px 4px;
+      font-size: 0.85rem;
+      background: #eef2ff;
+      color: var(--primary);
+      border: 1px solid #c7d2fe;
+      border-radius: 6px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .step-buttons button:hover { background: #e0e7ff; }
     .radio-group { display: flex; gap: 15px; }
     .radio-group label {
       flex: 1;
@@ -69,7 +83,7 @@
     .radio-group input { display: none; }
     .radio-group input:checked + span { color: var(--primary); font-weight: bold; }
     .radio-group label:has(input:checked) { border-color: var(--primary); background: #eef2ff; }
-    button {
+    button[type="submit"] {
       width: 100%;
       padding: 15px;
       background: var(--primary);
@@ -80,7 +94,7 @@
       font-weight: bold;
       cursor: pointer;
     }
-    button:disabled { background: #94a3b8; }
+    button[type="submit"]:disabled { background: #94a3b8; }
     .chart-box { position: relative; height: 180px; width: 100%; }
     .messages-list { max-height: 180px; overflow-y: auto; font-size: 0.9rem; }
     .msg-item { border-bottom: 1px solid var(--border); padding: 6px 0; }
@@ -127,8 +141,8 @@
     <!-- Ligne 3 : Date de naissance -->
     <div class="row">
       <div class="card">
-        <label for="dateNaissance">Date de naissance</label>
-        <input type="date" id="dateNaissance" required>
+        <label for="dateNaissance">Date de naissance (avril à juillet 2027)</label>
+        <input type="date" id="dateNaissance" min="2027-04-01" max="2027-07-31" value="2027-05-15" required>
       </div>
       <div class="card">
         <div class="chart-box"><canvas id="chartDate"></canvas></div>
@@ -146,26 +160,40 @@
       </div>
     </div>
 
-    <!-- Ligne 5 : Poids -->
+    <!-- Ligne 5 : Poids (au gramme près + boutons) -->
     <div class="row">
       <div class="card">
         <label>Poids : <span id="poidsVal" class="slider-val">3300 g</span></label>
-        <input type="range" id="poids" min="2000" max="5000" step="50" value="3300" oninput="document.getElementById('poidsVal').innerText = this.value + ' g'">
+        <input type="range" id="poids" min="2000" max="5000" step="1" value="3300" oninput="document.getElementById('poidsVal').textContent = this.value + ' g'">
+        <div class="step-buttons">
+          <button type="button" onclick="ajusterSlider('poids', -100)">-100</button>
+          <button type="button" onclick="ajusterSlider('poids', -10)">-10</button>
+          <button type="button" onclick="ajusterSlider('poids', -1)">-1</button>
+          <button type="button" onclick="ajusterSlider('poids', 1)">+1</button>
+          <button type="button" onclick="ajusterSlider('poids', 10)">+10</button>
+          <button type="button" onclick="ajusterSlider('poids', 100)">+100</button>
+        </div>
       </div>
       <div class="card">
-        <div id="statsPoids" style="text-align:center; font-size:1.2rem;">Moyenne : <strong>-</strong></div>
+        <div id="statsPoids" style="text-align:center; font-size:1.1rem;">Moyenne : <strong>-</strong></div>
         <div class="chart-box" style="height:130px;"><canvas id="chartPoids"></canvas></div>
       </div>
     </div>
 
-    <!-- Ligne 6 : Taille -->
+    <!-- Ligne 6 : Taille (au 10ème de cm + boutons) -->
     <div class="row">
       <div class="card">
-        <label>Taille : <span id="tailleVal" class="slider-val">50 cm</span></label>
-        <input type="range" id="taille" min="42" max="58" step="0.5" value="50" oninput="document.getElementById('tailleVal').innerText = this.value + ' cm'">
+        <label>Taille : <span id="tailleVal" class="slider-val">50.0 cm</span></label>
+        <input type="range" id="taille" min="42" max="58" step="0.1" value="50" oninput="document.getElementById('tailleVal').textContent = Number(this.value).toFixed(1) + ' cm'">
+        <div class="step-buttons">
+          <button type="button" onclick="ajusterSlider('taille', -1)">-1 cm</button>
+          <button type="button" onclick="ajusterSlider('taille', -0.1)">-0.1</button>
+          <button type="button" onclick="ajusterSlider('taille', 0.1)">+0.1</button>
+          <button type="button" onclick="ajusterSlider('taille', 1)">+1 cm</button>
+        </div>
       </div>
       <div class="card">
-        <div id="statsTaille" style="text-align:center; font-size:1.2rem;">Moyenne : <strong>-</strong></div>
+        <div id="statsTaille" style="text-align:center; font-size:1.1rem;">Moyenne : <strong>-</strong></div>
         <div class="chart-box" style="height:130px;"><canvas id="chartTaille"></canvas></div>
       </div>
     </div>
@@ -201,12 +229,29 @@
 
 <script>
   // ⚠️ REMPLACEZ CETTE URL PAR CELLE DE VOTRE GOOGLE APPS SCRIPT ⚠️
-  const SCRIPT_URL = "COLLEZ_VOTRE_URL_ICI";
+  const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbyJuPv2FyVkNTdRo4o_n5hRfQ_xqbl7a5HCBCueDHv8OFreOvR8tOxp7V_cpANgaMn9zw/exec";
 
   let charts = { };
 
+function ajusterSlider(id, delta) {
+    const input = document.getElementById(id);
+    const min = parseFloat(input.min);
+    const max = parseFloat(input.max);
+    let nouvelleVal = Math.max(min, Math.min(max, parseFloat(input.value) + delta));
+    
+    if (id === "taille") {
+      nouvelleVal = Math.round(nouvelleVal * 10) / 10;
+      input.value = nouvelleVal;
+      document.getElementById("tailleVal").textContent = nouvelleVal.toFixed(1) + " cm";
+    } else {
+      nouvelleVal = Math.round(nouvelleVal);
+      input.value = nouvelleVal;
+      document.getElementById("poidsVal").textContent = nouvelleVal + " g";
+    }
+  }
+
   async function chargerResultats() {
-    if (SCRIPT_URL === "COLLEZ_VOTRE_URL_ICI") return;
+    if (SCRIPT_URL === "https://script.google.com/macros/s/AKfycbyJuPv2FyVkNTdRo4o_n5hRfQ_xqbl7a5HCBCueDHv8OFreOvR8tOxp7V_cpANgaMn9zw/exec") return;
   try {
       const res = await fetch(SCRIPT_URL);
   const data = await res.json();
@@ -220,51 +265,48 @@
     document.getElementById("totalVotes").innerText = data.length;
   if (data.length === 0) return;
 
-    // 1. Genre (Camembert)
+    // 1. Genre
     const filles = data.filter(d => d.genre === "Fille").length;
-    const garcons = data.filter(d => d.genre === "Garçon").length;
+const garcons = data.filter(d => d.genre === "Garçon").length;
   dessinerGraphique("chartGenre", "doughnut", ["Fille", "Garçon"], [filles, garcons], ["#ec4899", "#3b82f6"]);
-
-  // 2. Dates (Histogramme)
+  // 2. Dates
   const datesCount = { };
-    data.forEach(d => {
-      const dateStr = new Date(d.dateNaissance).toLocaleDateString("fr-FR", {day: "2-digit", month: "2-digit" });
+data.forEach(d => {
+const dateStr = new Date(d.dateNaissance).toLocaleDateString("fr-FR", {day: "2-digit", month: "2-digit" });
   datesCount[dateStr] = (datesCount[dateStr] || 0) + 1;
-    });
+});
   dessinerGraphique("chartDate", "bar", Object.keys(datesCount), Object.values(datesCount), "#4f46e5");
-
-  // 3. Heures (Répartition par tranche de 4h)
-  const tranches = ["00h-04h", "04h-08h", "08h-12h", "12h-16h", "16h-20h", "20h-00h"];
-  const heuresCount =;
-    data.forEach(d => {
-    let h = 12;
-  if (typeof d.heureNaissance === "string" && d.heureNaissance.includes(":")) {
-    h = parseInt(d.heureNaissance.split(":")[0], 10);
-      } else {
-    h = new Date(d.heureNaissance).getHours();
-      }
-  heuresCount[Math.floor(h / 4)]++;
-    });
+  // 3. Heures
+ const tranches = ["00h-04h", "04h-08h", "08h-12h", "12h-16h", "16h-20h", "20h-00h"];
+ const heuresCount = new Array(6).fill(0);
+ data.forEach(d => {
+   let h = 12;
+   if (typeof d.heureNaissance === "string" && d.heureNaissance.includes(":")) {
+     h = parseInt(d.heureNaissance.split(":").at(0), 10);
+   } else {
+     h = new Date(d.heureNaissance).getHours();
+   }
+   if (!isNaN(h)) {
+     const idx = Math.floor(h / 4);
+     heuresCount.splice(idx, 1, heuresCount.at(idx) + 1);
+   }
+ });
   dessinerGraphique("chartHeure", "bar", tranches, heuresCount, "#8b5cf6");
-
-    // 4. Poids (Moyenne + Barres)
-    const poids = data.map(d => Number(d.poids));
-    const moyPoids = Math.round(poids.reduce((a, b) => a + b, 0) / poids.length);
-  document.getElementById("statsPoids").innerHTML = `Moyenne : <strong>${moyPoids} g</strong> (Min: ${Math.min(...poids)}g / Max: ${Math.max(...poids)}g)`;
-    dessinerGraphique("chartPoids", "bar", data.map(d => d.auteur), poids, "#10b981");
-
-    // 5. Taille (Moyenne + Barres)
-    const tailles = data.map(d => Number(d.taille));
-    const moyTaille = (tailles.reduce((a, b) => a + b, 0) / tailles.length).toFixed(1);
-  document.getElementById("statsTaille").innerHTML = `Moyenne : <strong>${moyTaille} cm</strong> (Min: ${Math.min(...tailles)}cm / Max: ${Math.max(...tailles)}cm)`;
-    dessinerGraphique("chartTaille", "bar", data.map(d => d.auteur), tailles, "#f59e0b");
-
-    // 6. Prénoms
-    const prenoms = [...new Set(data.map(d => d.prenomBebe).filter(Boolean))];
-    document.getElementById("listePrenoms").innerHTML = prenoms.map(p => `<span class="tag">${p}</span>`).join("");
-
-    // 7. Messages (La réponse D)
-    const msgs = data.filter(d => d.reponseD).reverse();
+// 4. Poids
+const poids = data.map(d => Number(d.poids));
+const moyPoids = Math.round(poids.reduce((a, b) => a + b, 0) / poids.length);
+  document.getElementById("statsPoids").innerHTML = Moyenne : <strong>${moyPoids} g</strong> (Min: ${Math.min(...poids)}g / Max: ${Math.max(...poids)}g);
+dessinerGraphique("chartPoids", "bar", data.map(d => d.auteur), poids, "#10b981");
+// 5. Taille
+const tailles = data.map(d => Number(d.taille));
+const moyTaille = (tailles.reduce((a, b) => a + b, 0) / tailles.length).toFixed(1);
+  document.getElementById("statsTaille").innerHTML = Moyenne : <strong>${moyTaille} cm</strong> (Min: ${Math.min(...tailles).toFixed(1)}cm / Max: ${Math.max(...tailles).toFixed(1)}cm);
+dessinerGraphique("chartTaille", "bar", data.map(d => d.auteur), tailles, "#f59e0b");
+// 6. Prénoms
+const prenoms = [...new Set(data.map(d => d.prenomBebe).filter(Boolean))];
+document.getElementById("listePrenoms").innerHTML = prenoms.map(p => <span class="tag">${p}</span>).join("");
+// 7. Messages
+const msgs = data.filter(d => d.reponseD).reverse();
   document.getElementById("listeMessages").innerHTML = msgs.length
 ? msgs.map(m => <div class="msg-item"><strong>${m.auteur} :</strong> ${m.reponseD}</div>).join("")
   : "Aucun message.";
@@ -320,5 +362,4 @@ document.getElementById("pronoForm").addEventListener("submit", async (e) => {
     btn.disabled = false;
 }
 });
-  // Charge les résultats dès l'ouverture de la page
   chargerResultats();
