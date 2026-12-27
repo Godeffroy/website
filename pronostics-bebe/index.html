@@ -14,7 +14,7 @@
           else reject(new Error("Chart.js est indisponible sur le CDN et en local."));
         };
         script.onerror = () => reject(new Error("Chart.js est indisponible sur le CDN et en local."));
-        script.src = "../chart.js";
+        script.src = "chart.js";
       };
 
       script.onload = () => {
