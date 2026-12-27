@@ -357,15 +357,12 @@
     const tranches = ["00h-04h", "04h-08h", "08h-12h", "12h-16h", "16h-20h", "20h-00h"];
     const heuresCount = new Array(6).fill(0);
     data.forEach(d => {
-      let h = 12;
-      if (typeof d.heureNaissance === "string" && d.heureNaissance.includes(":")) {
-        h = parseInt(d.heureNaissance.split(":").at(0), 10);
-      } else {
-        h = new Date(d.heureNaissance).getHours();
-      }
-      if (!isNaN(h)) {
+      const heure = d.heureNaissance;
+      const heureHHMM = typeof heure === "string" ? heure.match(/^(\d{1,2}):\d{2}(?::\d{2})?$/) : null;
+      const h = heureHHMM ? Number(heureHHMM[1]) : new Date(heure).getHours();
+      if (Number.isInteger(h) && h >= 0 && h < 24) {
         const idx = Math.floor(h / 4);
-        heuresCount.splice(idx, 1, heuresCount.at(idx) + 1);
+        heuresCount[idx] += 1;
       }
     });
     dessinerGraphique("chartHeure", "bar", tranches, heuresCount, "#61bdae");
