@@ -5,4 +5,8 @@
 - Google Sheet (privée) : https://docs.google.com/spreadsheets/d/1dYpErHqLkBC9vQZfEvEGOUmV3h2QZWXUj3VyUIwNiDs/edit?gid=1607326020#gid=1607326020
 - Source Apps Script : [google-apps-script/Code.gs](google-apps-script/Code.gs)
 
-Le déploiement Apps Script reste séparé de GitHub Pages. Le lien de la feuille est visible dans ce dépôt ; il ne donne pas accès à la feuille sans autorisation Google.
+Dans l’onglet `Pronostics`, insère une colonne avant l’actuelle K, puis règle J `Prénom fille`, K `Prénom garçon` et L `Réponse D`.
+
+Copie ensuite `google-apps-script/Code.gs` dans le projet Apps Script et redéploie l’application Web. Le déploiement Apps Script reste séparé de GitHub Pages.
+
+Le lien de la feuille est visible dans ce dépôt ; il ne donne pas accès à la feuille sans autorisation Google.

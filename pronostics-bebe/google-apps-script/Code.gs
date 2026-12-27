@@ -26,7 +26,8 @@ function doPost(e) {
     Number(data.poids),
     Number(data.taille),
     data.genre,
-    data.prenomBebe,
+    data.prenomFille,
+    data.prenomGarcon,
     data.reponseD
   ];
 
@@ -68,8 +69,9 @@ function doGet() {
       poids: row.at(6),
       taille: row.at(7),
       genre: row.at(8),
-      prenomBebe: row.at(9),
-      reponseD: row.at(10)
+      prenomFille: row.at(9),
+      prenomGarcon: row.at(10),
+      reponseD: row.at(11)
     });
   }
 
