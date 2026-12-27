@@ -1,0 +1,8 @@
+# Pronostics bébé
+
+- Site : https://arenou.com/pronostics-bebe/
+- Éditeur Apps Script : https://script.google.com/home/projects/1fNooV88Bq5Q6O7TWCDDtmp2bRcQ1z0k8opdRyRW7C-ZiCgO_88trB4o8/edit
+- Google Sheet (privée) : https://docs.google.com/spreadsheets/d/1dYpErHqLkBC9vQZfEvEGOUmV3h2QZWXUj3VyUIwNiDs/edit?gid=1607326020#gid=1607326020
+- Source Apps Script : [google-apps-script/Code.gs](google-apps-script/Code.gs)
+
+Le déploiement Apps Script reste séparé de GitHub Pages. Le lien de la feuille est visible dans ce dépôt ; il ne donne pas accès à la feuille sans autorisation Google.
