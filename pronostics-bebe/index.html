@@ -5,9 +5,27 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="robots" content="noindex, nofollow">
   <title>Pronostics Bébé</title>
-  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.6.2/dist/chart.umd.min.js"></script>
-  <!--script src="https://cdn.jsdelivr.net/npm/chart.js@4.5.1"></script-->
-  <!--script src="../chart.js"></script-->
+  <script>
+    const chartLibraryReady = new Promise((resolve, reject) => {
+      const script = document.createElement("script");
+      const loadFallback = () => {
+        script.onload = () => {
+          if (window.Chart) resolve();
+          else reject(new Error("Chart.js est indisponible sur le CDN et en local."));
+        };
+        script.onerror = () => reject(new Error("Chart.js est indisponible sur le CDN et en local."));
+        script.src = "../chart.js";
+      };
+
+      script.onload = () => {
+        if (window.Chart) resolve();
+        else loadFallback();
+      };
+      script.onerror = loadFallback;
+      script.src = "https://cdn.jsdelivr.net/npm/chart.js@4.6.2/dist/chart.umd.min.js";
+      document.head.appendChild(script);
+    });
+  </script>
   <style>
     :root {
       --primary: #4f46e5;
