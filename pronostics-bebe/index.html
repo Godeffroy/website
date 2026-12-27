@@ -35,15 +35,23 @@
       font-display: swap;
     }
 
+    @font-face {
+      font-family: "crayon-kids";
+      src: url("crayon-kids.ttf.woff") format("woff");
+      font-style: normal;
+      font-weight: normal;
+      font-display: swap;
+    }
+
     :root {
-      --primary: #4f46e5;
+      --primary: #667f98;
       --bg: #f8f4ea;
       --card: #ffffff;
       --text: #1e293b;
       --border: #e2e8f0;
     }
     body {
-      font-family: "Marykate", cursive;
+      font-family: "crayon-kids", cursive;
       background-color: var(--bg);
       color: var(--text);
       margin: 0;
@@ -73,6 +81,7 @@
       justify-content: center;
     }
     label { font-weight: 600; margin-bottom: 8px; display: block; }
+    label[for="adressePostale"] { margin-top: 12px; }
     input[type="text"], input[type="email"], input[type="date"], input[type="time"], textarea {
       width: 100%;
       padding: 10px;
@@ -92,14 +101,14 @@
       flex: 1;
       padding: 6px 4px;
       font-size: 0.85rem;
-      background: #eef2ff;
-      color: var(--primary);
-      border: 1px solid #c7d2fe;
+      background: #edf3f7;
+      color: #4f6b83;
+      border: 1px solid #c5d5e0;
       border-radius: 6px;
       font-weight: 600;
       cursor: pointer;
     }
-    .step-buttons button:hover { background: #e0e7ff; }
+    .step-buttons button:hover { background: #e1ebf1; }
     .radio-group { display: flex; gap: 15px; }
     .radio-group label {
       position: relative;
@@ -116,13 +125,15 @@
       height: 1px;
       opacity: 0;
     }
-    .radio-group label:focus-within { outline: 2px solid var(--primary); outline-offset: 2px; }
-    .radio-group input:checked + span { color: var(--primary); font-weight: bold; }
-    .radio-group label:has(input:checked) { border-color: var(--primary); background: #eef2ff; }
+    .radio-group label:has(input:focus-visible) { outline: 2px solid var(--primary); outline-offset: 2px; }
+    .radio-group input:checked + span { font-weight: bold; }
+    .radio-group input[value="Fille"]:checked + span { color: #a94e64; }
+    .radio-group input[value="Garçon"]:checked + span { color: #356f8b; }
+    .radio-group label:has(input[value="Fille"]:checked) { border-color: #eca5b4; background: #fce8ec; }
+    .radio-group label:has(input[value="Garçon"]:checked) { border-color: #7bbde0; background: #e5f3fa; }
     button[type="submit"] {
       width: 100%;
       padding: 15px;
-      background: var(--primary);
       color: white;
       border: none;
       border-radius: 8px;
@@ -130,11 +141,15 @@
       font-weight: bold;
       cursor: pointer;
     }
+    button[type="submit"].form-invalid { background: #c86c6c; }
+    button[type="submit"].form-valid { background: #6d9d76; }
     button[type="submit"]:disabled { background: #94a3b8; }
     .chart-box { position: relative; height: 180px; width: 100%; }
     .messages-list { max-height: 180px; overflow-y: auto; font-size: 0.9rem; }
     .msg-item { border-bottom: 1px solid var(--border); padding: 6px 0; }
-    .tag { display: inline-block; background: #e0e7ff; color: #3730a3; padding: 4px 10px; border-radius: 20px; margin: 3px; font-size: 0.9rem; }
+    .tag { display: inline-block; background: #edf1f3; color: #526373; padding: 4px 10px; border-radius: 20px; margin: 3px; font-size: 0.9rem; }
+    #listePrenomsFille .tag { background: #fce8ec; color: #a94e64; }
+    #listePrenomsGarcon .tag { background: #e5f3fa; color: #356f8b; }
   </style>
 </head>
 <body>
@@ -146,12 +161,12 @@
     <!-- Ligne 1 : Identité -->
     <div class="row">
       <div class="card">
-        <label>Vos coordonnées (nom + prénom permettent de modifier votre vote)</label>
+        <label>Vos coordonnées (1 vote par personne)</label>
         <div style="display:flex; gap:10px; margin-bottom:10px;">
           <input type="text" id="nom" placeholder="Nom" required>
           <input type="text" id="prenom" placeholder="Prénom" required>
         </div>
-        <input type="email" id="mail" placeholder="Adresse e-mail">
+        <input type="email" id="mail" placeholder="Adresse e-mail (facultatif)" style="margin-bottom:10px;">
         <label for="adressePostale">Adresse postale (pratique pour recevoir le faire-part)</label>
         <textarea id="adressePostale" rows="2" placeholder="Adresse postale"></textarea>
       </div>
@@ -179,8 +194,8 @@
     <!-- Ligne 3 : Date de naissance -->
     <div class="row">
       <div class="card">
-        <label for="dateNaissance">Date de naissance (avril à juillet 2027)</label>
-        <input type="date" id="dateNaissance" min="2027-04-01" max="2027-07-31" value="2027-05-15" required>
+        <label for="dateNaissance">Date de naissance (terme prévu le 4 juin 2027)</label>
+        <input type="date" id="dateNaissance" min="2027-04-01" max="2027-07-31" value="2027-06-04" required>
       </div>
       <div class="card">
         <div class="chart-box"><canvas id="chartDate"></canvas></div>
@@ -191,7 +206,7 @@
     <div class="row">
       <div class="card">
         <label for="heureNaissance">Heure de naissance</label>
-        <input type="time" id="heureNaissance" required>
+        <input type="time" id="heureNaissance" value="12:00" required>
       </div>
       <div class="card">
         <div class="chart-box"><canvas id="chartHeure"></canvas></div>
@@ -265,7 +280,7 @@
       </div>
     </div>
 
-    <button type="submit" id="submitBtn">Envoyer mon pronostic</button>
+    <button type="submit" id="submitBtn" class="form-invalid">Envoyer mon pronostic</button>
     <p id="feedback" style="text-align:center; font-weight:bold;"></p>
   </form>
 </div>
@@ -328,7 +343,7 @@
     // 1. Genre
     const filles = data.filter(d => d.genre === "Fille").length;
     const garcons = data.filter(d => d.genre === "Garçon").length;
-    dessinerGraphique("chartGenre", "doughnut", ["Fille", "Garçon"], [filles, garcons], ["#ec4899", "#3b82f6"]);
+    dessinerGraphique("chartGenre", "doughnut", ["Fille", "Garçon"], [filles, garcons], ["#eca5b4", "#7bbde0"]);
 
     // 2. Dates
     const datesCount = {};
@@ -336,7 +351,7 @@
       const dateStr = new Date(d.dateNaissance).toLocaleDateString("fr-FR", { day: "2-digit", month: "2-digit" });
       datesCount[dateStr] = (datesCount[dateStr] || 0) + 1;
     });
-    dessinerGraphique("chartDate", "bar", Object.keys(datesCount), Object.values(datesCount), "#4f46e5");
+    dessinerGraphique("chartDate", "bar", Object.keys(datesCount), Object.values(datesCount), "#e88973");
 
     // 3. Heures
     const tranches = ["00h-04h", "04h-08h", "08h-12h", "12h-16h", "16h-20h", "20h-00h"];
@@ -353,19 +368,19 @@
         heuresCount.splice(idx, 1, heuresCount.at(idx) + 1);
       }
     });
-    dessinerGraphique("chartHeure", "bar", tranches, heuresCount, "#8b5cf6");
+    dessinerGraphique("chartHeure", "bar", tranches, heuresCount, "#61bdae");
 
     // 4. Poids
     const poids = data.map(d => Number(d.poids));
     const moyPoids = Math.round(poids.reduce((a, b) => a + b, 0) / poids.length);
     document.getElementById("statsPoids").innerHTML = `Moyenne : <strong>${moyPoids} g</strong> (Min: ${Math.min(...poids)}g / Max: ${Math.max(...poids)}g)`;
-    dessinerGraphique("chartPoids", "bar", data.map(d => d.auteur), poids, "#10b981");
+    dessinerGraphique("chartPoids", "bar", data.map(d => d.auteur), poids, "#e4b85a");
 
     // 5. Taille
     const tailles = data.map(d => Number(d.taille));
     const moyTaille = (tailles.reduce((a, b) => a + b, 0) / tailles.length).toFixed(1);
     document.getElementById("statsTaille").innerHTML = `Moyenne : <strong>${moyTaille} cm</strong> (Min: ${Math.min(...tailles).toFixed(1)}cm / Max: ${Math.max(...tailles).toFixed(1)}cm)`;
-    dessinerGraphique("chartTaille", "bar", data.map(d => d.auteur), tailles, "#f59e0b");
+    dessinerGraphique("chartTaille", "bar", data.map(d => d.auteur), tailles, "#94be82");
 
     // 6. Prénoms
     const prenomsFille = [...new Set(data.map(d => d.prenomFille).filter(Boolean))];
@@ -382,7 +397,7 @@
 
   function dessinerGraphique(id, type, labels, values, colors) {
     if (charts[id]) charts[id].destroy();
-    Chart.defaults.font.family = "Marykate";
+    Chart.defaults.font.family = "crayon-kids";
     const ctx = document.getElementById(id).getContext("2d");
     charts[id] = new Chart(ctx, {
       type: type,
@@ -399,7 +414,20 @@
     });
   }
 
-  document.getElementById("pronoForm").addEventListener("submit", async (e) => {
+  const pronoForm = document.getElementById("pronoForm");
+  const submitBtn = document.getElementById("submitBtn");
+
+  function mettreAJourEtatValidation() {
+    const formValide = pronoForm.checkValidity();
+    submitBtn.classList.toggle("form-valid", formValide);
+    submitBtn.classList.toggle("form-invalid", !formValide);
+  }
+
+  pronoForm.addEventListener("input", mettreAJourEtatValidation);
+  pronoForm.addEventListener("change", mettreAJourEtatValidation);
+  mettreAJourEtatValidation();
+
+  pronoForm.addEventListener("submit", async (e) => {
     e.preventDefault();
     const btn = document.getElementById("submitBtn");
     const feedback = document.getElementById("feedback");
