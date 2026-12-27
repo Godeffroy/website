@@ -28,18 +28,18 @@
   </script>
   <style>
     @font-face {
-      font-family: "Marykate";
-      src: url("marykate-regular.ttf") format("truetype");
+      font-family: "Comic Neue";
+      src: url("comic-neue-regular.woff2") format("woff2");
       font-style: normal;
-      font-weight: normal;
+      font-weight: 400;
       font-display: swap;
     }
 
     @font-face {
-      font-family: "crayon-kids";
-      src: url("crayon-kids.ttf.woff") format("woff");
+      font-family: "Comic Neue";
+      src: url("comic-neue-bold.woff2") format("woff2");
       font-style: normal;
-      font-weight: normal;
+      font-weight: 700;
       font-display: swap;
     }
 
@@ -51,7 +51,7 @@
       --border: #e2e8f0;
     }
     body {
-      font-family: "crayon-kids", cursive;
+      font-family: "Comic Neue", cursive;
       background-color: var(--bg);
       color: var(--text);
       margin: 0;
@@ -142,7 +142,7 @@
       font-weight: bold;
       cursor: pointer;
     }
-    button[type="submit"].form-invalid { background: #c86c6c; }
+    button[type="submit"].form-invalid { background: #94a3b8; }
     button[type="submit"].form-valid { background: #6d9d76; }
     button[type="submit"]:disabled { background: #94a3b8; }
     .chart-box { position: relative; height: 180px; width: 100%; }
@@ -390,7 +390,7 @@
 
   function dessinerGraphique(id, type, labels, values, colors) {
     if (charts[id]) charts[id].destroy();
-    Chart.defaults.font.family = "crayon-kids";
+    Chart.defaults.font.family = "Comic Neue";
     const ctx = document.getElementById(id).getContext("2d");
     charts[id] = new Chart(ctx, {
       type: type,
