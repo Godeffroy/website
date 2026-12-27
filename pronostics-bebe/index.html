@@ -68,6 +68,13 @@
       margin-bottom: 20px;
       align-items: stretch;
     }
+    .row-coordonnees { grid-template-columns: minmax(0, 1fr); }
+    .row-coordonnees > .card {
+      width: 100%;
+      max-width: 600px;
+      box-sizing: border-box;
+      justify-self: center;
+    }
     @media (max-width: 768px) {
       .row { grid-template-columns: 1fr; }
     }
@@ -161,7 +168,7 @@
   <form id="pronoForm">
 
     <!-- Ligne 1 : Identité -->
-    <div class="row">
+    <div class="row row-coordonnees">
       <div class="card">
         <label>Vos coordonnées</label>
         <div style="display:flex; gap:10px; margin-bottom:10px;">
