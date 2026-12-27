@@ -3,14 +3,26 @@ const SHEET_NAME = "Pronostics";
 function doPost(e) {
   const sheet = SpreadsheetApp.getActiveSpreadsheet().getSheetByName(SHEET_NAME);
   const data = JSON.parse(e.postData.contents);
-  
-  const email = data.mail.trim().toLowerCase();
+  const nom = String(data.nom || "").trim();
+  const prenom = String(data.prenom || "").trim();
+  const email = String(data.mail || "").trim().toLowerCase();
+  const adressePostale = String(data.adressePostale || "").trim();
+  const genre = String(data.genre || "").trim();
+  if (!nom || !prenom || !["Fille", "Garçon"].includes(genre)) {
+    console.error("Envoi refusé : nom, prénom et genre requis.");
+    return ContentService.createTextOutput(JSON.stringify({
+      error: "Nom, prénom et genre requis."
+    })).setMimeType(ContentService.MimeType.JSON);
+  }
+
   const rows = sheet.getDataRange().getValues();
   let rowIndexToUpdate = -1;
 
   for (let i = 1; i < rows.length; i++) {
     const row = rows.at(i);
-    if (String(row.at(3)).trim().toLowerCase() === email) {
+    const nomExistant = String(row.at(1) || "").trim().toLowerCase();
+    const prenomExistant = String(row.at(2) || "").trim().toLowerCase();
+    if (nomExistant === nom.toLowerCase() && prenomExistant === prenom.toLowerCase()) {
       rowIndexToUpdate = i + 1;
       break;
     }
@@ -18,17 +30,18 @@ function doPost(e) {
 
   const rowData = [
     new Date(),
-    data.nom,
-    data.prenom,
+    nom,
+    prenom,
     email,
     data.dateNaissance,
     data.heureNaissance,
     Number(data.poids),
     Number(data.taille),
-    data.genre,
+    genre,
     data.prenomFille,
     data.prenomGarcon,
-    data.reponseD
+    data.reponseD,
+    adressePostale
   ];
 
   if (rowIndexToUpdate > -1) {

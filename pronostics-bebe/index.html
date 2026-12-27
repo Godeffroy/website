@@ -102,6 +102,7 @@
     .step-buttons button:hover { background: #e0e7ff; }
     .radio-group { display: flex; gap: 15px; }
     .radio-group label {
+      position: relative;
       flex: 1;
       text-align: center;
       padding: 12px;
@@ -109,7 +110,13 @@
       border-radius: 8px;
       cursor: pointer;
     }
-    .radio-group input { display: none; }
+    .radio-group input {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      opacity: 0;
+    }
+    .radio-group label:focus-within { outline: 2px solid var(--primary); outline-offset: 2px; }
     .radio-group input:checked + span { color: var(--primary); font-weight: bold; }
     .radio-group label:has(input:checked) { border-color: var(--primary); background: #eef2ff; }
     button[type="submit"] {
@@ -139,17 +146,19 @@
     <!-- Ligne 1 : Identité -->
     <div class="row">
       <div class="card">
-        <label>Vos coordonnées (l'e-mail permet de modifier votre vote)</label>
+        <label>Vos coordonnées (nom + prénom permettent de modifier votre vote)</label>
         <div style="display:flex; gap:10px; margin-bottom:10px;">
           <input type="text" id="nom" placeholder="Nom" required>
           <input type="text" id="prenom" placeholder="Prénom" required>
         </div>
-        <input type="email" id="mail" placeholder="Adresse e-mail" required>
+        <input type="email" id="mail" placeholder="Adresse e-mail">
+        <label for="adressePostale">Adresse postale (pratique pour recevoir le faire-part)</label>
+        <textarea id="adressePostale" rows="2" placeholder="Adresse postale"></textarea>
       </div>
       <div class="card" style="text-align:center;">
         <h3>Participants inscrits</h3>
         <div id="totalVotes" style="font-size: 2.5rem; font-weight: bold; color: var(--primary);">0</div>
-        <small>Une seule participation par e-mail (un nouvel envoi remplace le précédent)</small>
+        <small>Une seule participation par nom et prénom (un nouvel envoi remplace le précédent)</small>
       </div>
     </div>
 
@@ -402,6 +411,7 @@
       nom: document.getElementById("nom").value,
       prenom: document.getElementById("prenom").value,
       mail: document.getElementById("mail").value,
+      adressePostale: document.getElementById("adressePostale").value,
       dateNaissance: document.getElementById("dateNaissance").value,
       heureNaissance: document.getElementById("heureNaissance").value,
       poids: document.getElementById("poids").value,
