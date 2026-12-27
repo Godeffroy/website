@@ -17,23 +17,13 @@
     })();
   </script>
   <script>
+    // Chart.js est hébergé avec le site (fichier chart.js), sans CDN externe
     const chartLibraryReady = new Promise((resolve, reject) => {
       const script = document.createElement("script");
-      const loadFallback = () => {
-        script.onload = () => {
-          if (window.Chart) resolve();
-          else reject(new Error("Chart.js est indisponible sur le CDN et en local."));
-        };
-        script.onerror = () => reject(new Error("Chart.js est indisponible sur le CDN et en local."));
-        script.src = "chart.js";
-      };
-
-      script.onload = () => {
-        if (window.Chart) resolve();
-        else loadFallback();
-      };
-      script.onerror = loadFallback;
-      script.src = "https://cdn.jsdelivr.net/npm/chart.js@4.6.2/dist/chart.umd.min.js";
+      const echec = () => reject(new Error("Chart.js est indisponible."));
+      script.onload = () => window.Chart ? resolve() : echec();
+      script.onerror = echec;
+      script.src = "chart.js";
       document.head.appendChild(script);
     });
   </script>
