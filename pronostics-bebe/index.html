@@ -163,7 +163,7 @@
     <!-- Ligne 1 : Identité -->
     <div class="row">
       <div class="card">
-        <label>Vos coordonnées (1 vote par personne)</label>
+        <label>Vos coordonnées</label>
         <div style="display:flex; gap:10px; margin-bottom:10px;">
           <input type="text" id="nom" placeholder="Nom" required>
           <input type="text" id="prenom" placeholder="Prénom" required>
@@ -383,9 +383,22 @@
 
     // 7. Messages
     const msgs = data.filter(d => d.reponseD).reverse();
-    document.getElementById("listeMessages").innerHTML = msgs.length
-      ? msgs.map(m => `<div class="msg-item"><strong>${m.auteur} :</strong> ${m.reponseD}</div>`).join("")
-      : "Aucun message.";
+    const listeMessages = document.getElementById("listeMessages");
+    listeMessages.replaceChildren();
+    if (msgs.length === 0) {
+      listeMessages.textContent = "Aucun message.";
+      return;
+    }
+
+    msgs.forEach(m => {
+      const item = document.createElement("div");
+      item.className = "msg-item";
+      const auteur = document.createElement("strong");
+      auteur.textContent = `${m.auteur} :`;
+      item.appendChild(auteur);
+      item.appendChild(document.createTextNode(` ${m.reponseD}`));
+      listeMessages.appendChild(item);
+    });
   }
 
   function dessinerGraphique(id, type, labels, values, colors) {

@@ -15,19 +15,6 @@ function doPost(e) {
     })).setMimeType(ContentService.MimeType.JSON);
   }
 
-  const rows = sheet.getDataRange().getValues();
-  let rowIndexToUpdate = -1;
-
-  for (let i = 1; i < rows.length; i++) {
-    const row = rows.at(i);
-    const nomExistant = String(row.at(1) || "").trim().toLowerCase();
-    const prenomExistant = String(row.at(2) || "").trim().toLowerCase();
-    if (nomExistant === nom.toLowerCase() && prenomExistant === prenom.toLowerCase()) {
-      rowIndexToUpdate = i + 1;
-      break;
-    }
-  }
-
   const rowData = [
     new Date(),
     nom,
@@ -44,11 +31,7 @@ function doPost(e) {
     data.reponseD
   ];
 
-  if (rowIndexToUpdate > -1) {
-    sheet.getRange(rowIndexToUpdate, 1, 1, rowData.length).setValues([rowData]);
-  } else {
-    sheet.appendRow(rowData);
-  }
+  sheet.appendRow(rowData);
 
   return ContentService.createTextOutput(JSON.stringify({ status: "success" }))
     .setMimeType(ContentService.MimeType.JSON);

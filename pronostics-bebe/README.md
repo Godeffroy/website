@@ -8,7 +8,7 @@
 
 Dans l’onglet `Pronostics`, déplace `Adresse postale` en E après `E-mail`. L’ordre devient : A horodatage, B nom, C prénom, D e-mail, E adresse postale, F date, G heure, H poids, I taille, J genre, K prénom fille, L prénom garçon, M réponse D.
 
-Le nom et le prénom identifient chaque participation ; l’adresse e-mail est facultative. L’adresse postale reste dans la feuille et n’est pas renvoyée par `doGet`.
+Le nom et le prénom sont demandés ; l’adresse e-mail est facultative. Les réponses sont ajoutées sans remplacer les précédentes. Le formulaire reste public et ne garantit pas une réponse unique par personne. L’adresse postale reste dans la feuille et n’est pas renvoyée par `doGet`.
 
 Copie ensuite `google-apps-script/Code.gs` dans le projet Apps Script et redéploie l’application Web. Le déploiement Apps Script reste séparé de GitHub Pages.
 
