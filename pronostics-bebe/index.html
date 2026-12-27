@@ -59,7 +59,8 @@
     }
     button, input, textarea { font-family: inherit; }
     .container { max-width: 1200px; margin: 0 auto; }
-    h1 { text-align: center; margin-bottom: 30px; }
+    h1 { text-align: center; margin-bottom: 8px; }
+    .subtitle { text-align: center; font-size: 0.9rem; margin: 0 0 30px; }
     .row {
       display: grid;
       grid-template-columns: 1fr 1fr;
@@ -156,6 +157,7 @@
 
 <div class="container">
   <h1>👶 À vos pronostics !</h1>
+  <p class="subtitle">Le meilleur pronostic se verra offrir un petit cadeau 🎁</p>
   <form id="pronoForm">
 
     <!-- Ligne 1 : Identité -->
@@ -169,11 +171,6 @@
         <input type="email" id="mail" placeholder="Adresse e-mail (facultatif)" style="margin-bottom:10px;">
         <label for="adressePostale">Adresse postale (pratique pour recevoir le faire-part)</label>
         <textarea id="adressePostale" rows="2" placeholder="Adresse postale"></textarea>
-      </div>
-      <div class="card" style="text-align:center;">
-        <h3>Participants inscrits</h3>
-        <div id="totalVotes" style="font-size: 2.5rem; font-weight: bold; color: var(--primary);">0</div>
-        <small>Une seule participation par nom et prénom (un nouvel envoi remplace le précédent)</small>
       </div>
     </div>
 
@@ -195,7 +192,7 @@
     <div class="row">
       <div class="card">
         <label for="dateNaissance">Date de naissance (terme prévu le 4 juin 2027)</label>
-        <input type="date" id="dateNaissance" min="2027-04-01" max="2027-07-31" value="2027-06-04" required>
+        <input type="date" id="dateNaissance" min="2027-04-01" max="2027-07-31" required>
       </div>
       <div class="card">
         <div class="chart-box"><canvas id="chartDate"></canvas></div>
@@ -206,7 +203,7 @@
     <div class="row">
       <div class="card">
         <label for="heureNaissance">Heure de naissance</label>
-        <input type="time" id="heureNaissance" value="12:00" required>
+        <input type="time" id="heureNaissance" required>
       </div>
       <div class="card">
         <div class="chart-box"><canvas id="chartHeure"></canvas></div>
@@ -216,8 +213,8 @@
     <!-- Ligne 5 : Poids (au gramme près + boutons) -->
     <div class="row">
       <div class="card">
-        <label>Poids : <span id="poidsVal" class="slider-val">3300 g</span></label>
-        <input type="range" id="poids" min="2500" max="4500" step="1" value="3300" oninput="document.getElementById('poidsVal').textContent = this.value + ' g'">
+        <label>Poids : <span id="poidsVal" class="slider-val">3500 g</span></label>
+        <input type="range" id="poids" min="3500" max="4500" step="1" value="3500" oninput="document.getElementById('poidsVal').textContent = this.value + ' g'">
         <div class="step-buttons">
           <button type="button" onclick="ajusterSlider('poids', -100)">-100</button>
           <button type="button" onclick="ajusterSlider('poids', -10)">-10</button>
@@ -236,8 +233,8 @@
     <!-- Ligne 6 : Taille (au 10ème de cm + boutons) -->
     <div class="row">
       <div class="card">
-        <label>Taille : <span id="tailleVal" class="slider-val">50.0 cm</span></label>
-        <input type="range" id="taille" min="45" max="55" step="0.1" value="50" oninput="document.getElementById('tailleVal').textContent = Number(this.value).toFixed(1) + ' cm'">
+        <label>Taille : <span id="tailleVal" class="slider-val">45.0 cm</span></label>
+        <input type="range" id="taille" min="45" max="55" step="0.1" value="45" oninput="document.getElementById('tailleVal').textContent = Number(this.value).toFixed(1) + ' cm'">
         <div class="step-buttons">
           <button type="button" onclick="ajusterSlider('taille', -1)">-1 cm</button>
           <button type="button" onclick="ajusterSlider('taille', -0.1)">-0.1</button>
@@ -260,7 +257,7 @@
         <input type="text" id="prenomGarcon" placeholder="Prénom garçon...">
       </div>
       <div class="card">
-        <label>Prénoms proposés :</label>
+        <label>Prénoms proposés par les participants :</label>
         <p><strong>Fille :</strong></p>
         <div id="listePrenomsFille">Aucun prénom pour le moment.</div>
         <p><strong>Garçon :</strong></p>
@@ -337,7 +334,6 @@
   }
 
   function mettreAJourAffichage(data) {
-    document.getElementById("totalVotes").textContent = data.length;
     if (!Array.isArray(data) || data.length === 0) return;
 
     // 1. Genre
