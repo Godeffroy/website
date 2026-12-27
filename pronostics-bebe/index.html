@@ -6,6 +6,17 @@
   <meta name="robots" content="noindex, nofollow">
   <title>Pronostics Bébé</title>
   <script>
+    // Thème appliqué avant l'affichage : choix mémorisé, sinon réglage de l'appareil
+    (() => {
+      let theme;
+      try { theme = localStorage.getItem("theme"); } catch (e) {}
+      if (theme !== "light" && theme !== "dark") {
+        theme = matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
+      }
+      document.documentElement.dataset.theme = theme;
+    })();
+  </script>
+  <script>
     const chartLibraryReady = new Promise((resolve, reject) => {
       const script = document.createElement("script");
       const loadFallback = () => {
@@ -49,7 +60,75 @@
       --card: #ffffff;
       --text: #1e293b;
       --border: #e2e8f0;
+      --field: #ffffff;
+      --field-border: #cbd5e1;
+      --btn-bg: #edf3f7;
+      --btn-hover: #e1ebf1;
+      --btn-text: #4f6b83;
+      --btn-border: #c5d5e0;
+      --fille-bg: #fce8ec;
+      --fille-text: #a94e64;
+      --garcon-bg: #e5f3fa;
+      --garcon-text: #356f8b;
+      --info: #4f46e5;
+      --ok: green;
+      --error: red;
+      color-scheme: light;
     }
+    :root[data-theme="dark"] {
+      --primary: #a9c1da;
+      --bg: #151b26;
+      --card: #1f2736;
+      --text: #e8edf5;
+      --border: #354055;
+      --field: #171e2b;
+      --field-border: #4a566d;
+      --btn-bg: #2b364a;
+      --btn-hover: #37445c;
+      --btn-text: #cfe0f0;
+      --btn-border: #475672;
+      --fille-bg: #4a2a36;
+      --fille-text: #f6b8c6;
+      --garcon-bg: #1f3d50;
+      --garcon-text: #a5d8f3;
+      --info: #b4b0ff;
+      --ok: #8fd69b;
+      --error: #ff9b9b;
+      color-scheme: dark;
+    }
+    .theme-switch {
+      position: absolute;
+      top: 16px;
+      right: 16px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      padding: 7px 4px;
+      background: none;
+      border: none;
+      cursor: pointer;
+      font-size: 1.1rem;
+    }
+    .theme-switch .track {
+      width: 48px;
+      height: 26px;
+      border-radius: 13px;
+      background: #94a3b8;
+      position: relative;
+    }
+    .theme-switch .track::after {
+      content: "";
+      position: absolute;
+      top: 3px;
+      left: 3px;
+      width: 20px;
+      height: 20px;
+      border-radius: 50%;
+      background: #fff;
+      transition: transform 0.2s;
+    }
+    .theme-switch[aria-checked="true"] .track { background: #667f98; }
+    .theme-switch[aria-checked="true"] .track::after { transform: translateX(22px); }
     body {
       font-family: "Comic Neue", cursive;
       background-color: var(--bg);
@@ -76,7 +155,16 @@
       justify-self: center;
     }
     @media (max-width: 768px) {
-      .row { grid-template-columns: 1fr; }
+      .row { grid-template-columns: minmax(0, 1fr); }
+      .row .card { min-width: 0; padding: 14px; }
+      input[type="text"] { min-width: 0; }
+      .step-buttons { flex-wrap: wrap; }
+      .radio-group { gap: 8px; }
+      /* Sur mobile, le switch a sa propre ligne pour ne pas recouvrir le titre */
+      .theme-switch { position: static; margin: -8px -4px 0 auto; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .theme-switch .track::after { transition: none; }
     }
     .card {
       background: var(--card);
@@ -93,7 +181,9 @@
     input[type="text"], input[type="email"], input[type="date"], input[type="time"], textarea {
       width: 100%;
       padding: 10px;
-      border: 1px solid #cbd5e1;
+      border: 1px solid var(--field-border);
+      background: var(--field);
+      color: var(--text);
       border-radius: 8px;
       font-size: 1rem;
       box-sizing: border-box;
@@ -109,14 +199,14 @@
       flex: 1;
       padding: 6px 4px;
       font-size: 0.85rem;
-      background: #edf3f7;
-      color: #4f6b83;
-      border: 1px solid #c5d5e0;
+      background: var(--btn-bg);
+      color: var(--btn-text);
+      border: 1px solid var(--btn-border);
       border-radius: 6px;
       font-weight: 600;
       cursor: pointer;
     }
-    .step-buttons button:hover { background: #e1ebf1; }
+    .step-buttons button:hover { background: var(--btn-hover); }
     .radio-group { display: flex; gap: 15px; }
     .radio-group label {
       position: relative;
@@ -135,10 +225,10 @@
     }
     .radio-group label:has(input:focus-visible) { outline: 2px solid var(--primary); outline-offset: 2px; }
     .radio-group input:checked + span { font-weight: bold; }
-    .radio-group input[value="Fille"]:checked + span { color: #a94e64; }
-    .radio-group input[value="Garçon"]:checked + span { color: #356f8b; }
-    .radio-group label:has(input[value="Fille"]:checked) { border-color: #eca5b4; background: #fce8ec; }
-    .radio-group label:has(input[value="Garçon"]:checked) { border-color: #7bbde0; background: #e5f3fa; }
+    .radio-group input[value="Fille"]:checked + span { color: var(--fille-text); }
+    .radio-group input[value="Garçon"]:checked + span { color: var(--garcon-text); }
+    .radio-group label:has(input[value="Fille"]:checked) { border-color: #eca5b4; background: var(--fille-bg); }
+    .radio-group label:has(input[value="Garçon"]:checked) { border-color: #7bbde0; background: var(--garcon-bg); }
     button[type="submit"] {
       width: 100%;
       padding: 15px;
@@ -153,14 +243,19 @@
     button[type="submit"].form-valid { background: #6d9d76; }
     button[type="submit"]:disabled { background: #94a3b8; }
     .chart-box { position: relative; height: 180px; width: 100%; }
+    .chart-box canvas { max-width: 100%; }
     .messages-list { max-height: 180px; overflow-y: auto; font-size: 0.9rem; }
     .msg-item { border-bottom: 1px solid var(--border); padding: 6px 0; }
-    .tag { display: inline-block; background: #edf1f3; color: #526373; padding: 4px 10px; border-radius: 20px; margin: 3px; font-size: 0.9rem; }
-    #listePrenomsFille .tag { background: #fce8ec; color: #a94e64; }
-    #listePrenomsGarcon .tag { background: #e5f3fa; color: #356f8b; }
+    .tag { display: inline-block; background: var(--btn-bg); color: var(--btn-text); padding: 4px 10px; border-radius: 20px; margin: 3px; font-size: 0.9rem; }
+    #listePrenomsFille .tag { background: var(--fille-bg); color: var(--fille-text); }
+    #listePrenomsGarcon .tag { background: var(--garcon-bg); color: var(--garcon-text); }
   </style>
 </head>
 <body>
+
+<button type="button" class="theme-switch" id="themeSwitch" role="switch" aria-label="Mode sombre">
+  <span aria-hidden="true">☀️</span><span class="track" aria-hidden="true"></span><span aria-hidden="true">🌙</span>
+</button>
 
 <div class="container">
   <h1>👶 À vos pronostics !</h1>
@@ -293,6 +388,24 @@
   const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbyJuPv2FyVkNTdRo4o_n5hRfQ_xqbl7a5HCBCueDHv8OFreOvR8tOxp7V_cpANgaMn9zw/exec";
 
   let charts = {};
+  let dernieresDonnees = null;
+
+  const themeSwitch = document.getElementById("themeSwitch");
+  const racine = document.documentElement;
+
+  function appliquerTheme(theme) {
+    racine.dataset.theme = theme;
+    themeSwitch.setAttribute("aria-checked", String(theme === "dark"));
+    // Les graphiques sont redessinés avec les couleurs du nouveau thème
+    if (dernieresDonnees && window.Chart) mettreAJourAffichage(dernieresDonnees);
+  }
+
+  themeSwitch.addEventListener("click", () => {
+    const theme = racine.dataset.theme === "dark" ? "light" : "dark";
+    try { localStorage.setItem("theme", theme); } catch (e) {}
+    appliquerTheme(theme);
+  });
+  appliquerTheme(racine.dataset.theme);
 
   function ajusterSlider(id, delta) {
     const input = document.getElementById(id);
@@ -342,6 +455,7 @@
 
   function mettreAJourAffichage(data) {
     if (!Array.isArray(data) || data.length === 0) return;
+    dernieresDonnees = data;
 
     // 1. Genre
     const filles = data.filter(d => d.genre === "Fille").length;
@@ -411,12 +525,19 @@
   function dessinerGraphique(id, type, labels, values, colors) {
     if (charts[id]) charts[id].destroy();
     Chart.defaults.font.family = "Comic Neue";
+    const styles = getComputedStyle(racine);
+    Chart.defaults.color = styles.getPropertyValue("--text").trim();
+    Chart.defaults.borderColor = styles.getPropertyValue("--border").trim();
     const ctx = document.getElementById(id).getContext("2d");
     charts[id] = new Chart(ctx, {
       type: type,
       data: {
         labels: labels,
-        datasets: Array.of({ data: values, backgroundColor: colors })
+        datasets: Array.of({
+          data: values,
+          backgroundColor: colors,
+          ...(type === "doughnut" && { borderColor: styles.getPropertyValue("--card").trim() })
+        })
       },
       options: {
         responsive: true,
@@ -445,7 +566,7 @@
     const btn = document.getElementById("submitBtn");
     const feedback = document.getElementById("feedback");
     btn.disabled = true;
-    feedback.style.color = "#4f46e5";
+    feedback.style.color = "var(--info)";
     feedback.textContent = "⏳ Envoi en cours...";
 
     const payload = {
@@ -469,12 +590,12 @@
         mode: "no-cors",
         body: JSON.stringify(payload)
       });
-      feedback.style.color = "green";
+      feedback.style.color = "var(--ok)";
       feedback.textContent = "✅ Pronostic enregistré ! Les graphiques se mettent à jour...";
       setTimeout(chargerResultats, 3000);
     } catch (err) {
       console.error("Erreur d'envoi :", err);
-      feedback.style.color = "red";
+      feedback.style.color = "var(--error)";
       feedback.textContent = "❌ Une erreur est survenue.";
     } finally {
       btn.disabled = false;
