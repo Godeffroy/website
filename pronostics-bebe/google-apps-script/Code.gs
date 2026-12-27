@@ -33,6 +33,7 @@ function doPost(e) {
     nom,
     prenom,
     email,
+    adressePostale,
     data.dateNaissance,
     data.heureNaissance,
     Number(data.poids),
@@ -40,8 +41,7 @@ function doPost(e) {
     genre,
     data.prenomFille,
     data.prenomGarcon,
-    data.reponseD,
-    adressePostale
+    data.reponseD
   ];
 
   if (rowIndexToUpdate > -1) {
@@ -77,14 +77,14 @@ function doGet() {
     const prenom = String(row.at(2) || "");
     results.push({
       auteur: prenom + (nom ? " " + nom.charAt(0) + "." : ""),
-      dateNaissance: row.at(4),
-      heureNaissance: row.at(5),
-      poids: row.at(6),
-      taille: row.at(7),
-      genre: row.at(8),
-      prenomFille: row.at(9),
-      prenomGarcon: row.at(10),
-      reponseD: row.at(11)
+      dateNaissance: row.at(5),
+      heureNaissance: row.at(6),
+      poids: row.at(7),
+      taille: row.at(8),
+      genre: row.at(9),
+      prenomFille: row.at(10),
+      prenomGarcon: row.at(11),
+      reponseD: row.at(12)
     });
   }
 

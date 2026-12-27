@@ -5,7 +5,7 @@
 - Google Sheet (privée) : https://docs.google.com/spreadsheets/d/1dYpErHqLkBC9vQZfEvEGOUmV3h2QZWXUj3VyUIwNiDs/edit?gid=1607326020#gid=1607326020
 - Source Apps Script : [google-apps-script/Code.gs](google-apps-script/Code.gs)
 
-Dans l’onglet `Pronostics`, insère une colonne avant l’actuelle K, puis règle J `Prénom fille`, K `Prénom garçon`, L `Réponse D` et M `Adresse postale`.
+Dans l’onglet `Pronostics`, déplace `Adresse postale` en E après `E-mail`. L’ordre devient : A horodatage, B nom, C prénom, D e-mail, E adresse postale, F date, G heure, H poids, I taille, J genre, K prénom fille, L prénom garçon, M réponse D.
 
 Le nom et le prénom identifient chaque participation ; l’adresse e-mail est facultative. L’adresse postale reste dans la feuille et n’est pas renvoyée par `doGet`.
 
