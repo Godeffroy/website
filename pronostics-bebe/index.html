@@ -144,7 +144,12 @@
       box-sizing: border-box;
       justify-self: center;
     }
+    .card.compteur { display: none; text-align: center; }
+    .row-coordonnees.avec-compteur { grid-template-columns: minmax(0, 600px) 200px; justify-content: center; }
+    .row-coordonnees.avec-compteur .compteur { display: flex; flex-direction: column; justify-content: center; }
+    #totalVotes { font-size: 2.5rem; font-weight: bold; color: var(--primary); }
     @media (max-width: 768px) {
+      .row-coordonnees.avec-compteur { grid-template-columns: minmax(0, 1fr); }
       .row { grid-template-columns: minmax(0, 1fr); }
       .row .card { min-width: 0; padding: 14px; }
       input[type="text"] { min-width: 0; }
@@ -263,6 +268,10 @@
         <input type="email" id="mail" placeholder="Adresse e-mail (facultatif)" style="margin-bottom:10px;">
         <label for="adressePostale">Adresse postale (pratique pour recevoir le faire-part)</label>
         <textarea id="adressePostale" rows="2" placeholder="Adresse postale"></textarea>
+      </div>
+      <div class="card compteur">
+        <label>Participations</label>
+        <div id="totalVotes">–</div>
       </div>
     </div>
 
@@ -414,6 +423,10 @@
     }
   }
 
+  // Compteur affiché uniquement si l'URL contient ?compteur
+  document.querySelector(".row-coordonnees").classList.toggle(
+    "avec-compteur", new URLSearchParams(location.search).has("compteur"));
+
   async function chargerResultats() {
     console.log("Chargement des résultats...");
     try {
@@ -421,6 +434,7 @@
       const res = await fetch(SCRIPT_URL);
       const data = await res.json();
       console.log("Données reçues :", data);
+      if (Array.isArray(data)) document.getElementById("totalVotes").textContent = data.length;
       mettreAJourAffichage(data);
     } catch (err) {
       console.error("Erreur de chargement :", err);
